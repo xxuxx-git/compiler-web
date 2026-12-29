@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="22" viewBox="0 0 390 22" role="img" aria-labelledby="title">
+  <title id="title">Java 21 · ANTLR 4.13.2 · LLVM 13 · RISC-V</title>
+  <g font-family="Verdana, DejaVu Sans, sans-serif" font-size="11" text-anchor="middle" fill="white">
+    <g transform="translate(0 0)">
+      <rect width="78" height="22" rx="4" fill="#2368bc"/>
+      <path d="M4 0H46V22H4Q0 22 0 18V4Q0 0 4 0" fill="#424b57"/>
+      <text x="23" y="15">Java</text>
+      <text x="62" y="15">21</text>
+    </g>
+    <g transform="translate(84 0)">
+      <rect width="106" height="22" rx="4" fill="#007c91"/>
+      <path d="M4 0H55V22H4Q0 22 0 18V4Q0 0 4 0" fill="#424b57"/>
+      <text x="27.5" y="15">ANTLR</text>
+      <text x="80.5" y="15">4.13.2</text>
+    </g>
+    <g transform="translate(196 0)">
+      <rect width="79" height="22" rx="4" fill="#6356a5"/>
+      <path d="M4 0H48V22H4Q0 22 0 18V4Q0 0 4 0" fill="#424b57"/>
+      <text x="24" y="15">LLVM</text>
+      <text x="63.5" y="15">13</text>
+    </g>
+    <g transform="translate(281 0)">
+      <rect width="109" height="22" rx="4" fill="#205483"/>
+      <path d="M4 0H53V22H4Q0 22 0 18V4Q0 0 4 0" fill="#424b57"/>
+      <text x="26.5" y="15">Target</text>
+      <text x="81" y="15">RISC-V</text>
+    </g>
+  </g>
+</svg>
