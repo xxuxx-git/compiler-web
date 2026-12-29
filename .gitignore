@@ -1,0 +1,37 @@
+# Python
+**/__pycache__/
+*.py[cod]
+backend/.venv/
+.pytest_cache/
+
+# Node / 前端构建
+frontend/node_modules/
+frontend/dist/
+
+# 编译器运行数据与本地构建产物
+data/
+compiler-core/build/
+compiler-core/lib/
+frontend/shot.png
+frontend/visual-*.png
+
+# 环境与日志
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.class
+*.jar
+*.o
+/out-demo/
+/compiler-core/out.ll
+/compiler-core/out.s
+/compiler-core/cfg/
+*.interp
+*.tokens

@@ -1,0 +1,19 @@
+// 示例 7：void 函数调用图（a→b→d, a→e, main→a, main→d）
+void a(){
+    b();
+    e();
+}
+void b(){
+    d();
+}
+void d(){
+
+}
+void e(){
+
+}
+
+int main(){
+    a();
+    d();
+}

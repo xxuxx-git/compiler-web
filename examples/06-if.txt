@@ -1,0 +1,13 @@
+// 示例 6：if/else 分支（CFG 中带 T/F 分叉）
+int pick(int a, int b) {
+    if (a - b) {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+int main() {
+    int r = pick(5, 2);
+    return r;
+}

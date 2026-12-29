@@ -1,0 +1,7 @@
+// 示例 9：语义错误（未定义函数、实参个数不符、void 当值用）
+void log() { }
+int h(int x) { return x; }
+int main() {
+    int a = log();
+    return g(1) + h();
+}

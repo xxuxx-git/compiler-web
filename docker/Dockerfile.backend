@@ -1,0 +1,86 @@
+# syntax=docker/dockerfile:1
+
+# ---------------- 前端构建（TypeScript + Vite） ----------------
+FROM node:20-alpine AS frontend-build
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+# 缓存挂载保存 npm 下载缓存;依赖没变时整层命中,依赖变了也不必重新下载全部包
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --registry="${NPM_REGISTRY}" --no-audit --no-fund
+COPY frontend/ ./
+RUN npm run build
+
+# ---------------- Java 编译器核心构建（ANTLR 生成代码 + JavaCPP LLVM） ----------------
+FROM eclipse-temurin:21-jdk-jammy AS core-build
+WORKDIR /core
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+# 第一层:只下载依赖 jar。先于源码复制,改 Java 代码不会触发重新下载
+RUN mkdir -p jars classes \
+ && curl -fsSL --retry 3 -o jars/antlr4-runtime-4.13.2.jar \
+      https://repo1.maven.org/maven2/org/antlr/antlr4-runtime/4.13.2/antlr4-runtime-4.13.2.jar \
+ && curl -fsSL --retry 3 -o jars/javacpp-1.5.7.jar \
+      https://repo1.maven.org/maven2/org/bytedeco/javacpp/1.5.7/javacpp-1.5.7.jar \
+ && curl -fsSL --retry 3 -o jars/javacpp-1.5.7-linux-x86_64.jar \
+      https://repo1.maven.org/maven2/org/bytedeco/javacpp/1.5.7/javacpp-1.5.7-linux-x86_64.jar \
+ && curl -fsSL --retry 3 -o jars/javacpp-platform-1.5.7.jar \
+      https://repo1.maven.org/maven2/org/bytedeco/javacpp-platform/1.5.7/javacpp-platform-1.5.7.jar \
+ && curl -fsSL --retry 3 -o jars/llvm-13.0.1-1.5.7.jar \
+      https://repo1.maven.org/maven2/org/bytedeco/llvm/13.0.1-1.5.7/llvm-13.0.1-1.5.7.jar \
+ && curl -fsSL --retry 3 -o jars/llvm-13.0.1-1.5.7-linux-x86_64.jar \
+      https://repo1.maven.org/maven2/org/bytedeco/llvm/13.0.1-1.5.7/llvm-13.0.1-1.5.7-linux-x86_64.jar \
+ && curl -fsSL --retry 3 -o jars/llvm-platform-13.0.1-1.5.7.jar \
+      https://repo1.maven.org/maven2/org/bytedeco/llvm-platform/13.0.1-1.5.7/llvm-platform-13.0.1-1.5.7.jar
+
+# 第二层:复制源码并编译。只有 Java 源码变化才会重跑这一层
+COPY compiler-core/src ./src
+RUN javac -encoding UTF-8 -nowarn \
+      -cp "jars/antlr4-runtime-4.13.2.jar:jars/javacpp-1.5.7.jar:jars/llvm-13.0.1-1.5.7.jar" \
+      -d classes src/antlr/*.java
+
+# ---------------- 运行时（Python + JRE，FastAPI 托管前端） ----------------
+FROM python:3.12-slim-bookworm AS runtime
+COPY --from=eclipse-temurin:21-jre-jammy /opt/java/openjdk /opt/java/openjdk
+
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    JAVA_HOME=/opt/java/openjdk \
+    JAVA_BIN=/opt/java/openjdk/bin/java \
+    PATH=/opt/java/openjdk/bin:${PATH} \
+    HOME=/home/compiler \
+    DATA_DIR=/data \
+    FRONTEND_DIST=/opt/compiler-web/frontend/dist \
+    COMPILER_CP=/opt/compiler/classes:/opt/compiler/lib/*
+
+WORKDIR /app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates libstdc++6 \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt ./requirements.txt
+# 上面把 HOME 设成了 /home/compiler,pip 默认缓存目录会随之改变,
+# 所以显式指定 PIP_CACHE_DIR 与挂载目录一致。缓存挂载不会写进镜像层
+RUN --mount=type=cache,target=/tmp/pip-cache \
+    PIP_CACHE_DIR=/tmp/pip-cache \
+    pip install --index-url "${PIP_INDEX_URL}" -r requirements.txt
+
+COPY backend/app ./app
+# examples.py 以项目根目录（容器内为 /）为基准读取示例，必须放在 /examples
+COPY examples /examples
+COPY --from=frontend-build /frontend/dist /opt/compiler-web/frontend/dist
+COPY --from=core-build /core/classes /opt/compiler/classes
+COPY --from=core-build /core/jars /opt/compiler/lib
+
+RUN groupadd --system compiler \
+ && useradd --system --gid compiler --create-home --home-dir /home/compiler compiler \
+ && mkdir -p /data \
+ && chown -R compiler:compiler /data /opt/compiler /opt/compiler-web /home/compiler
+
+USER compiler
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)" || exit 1
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

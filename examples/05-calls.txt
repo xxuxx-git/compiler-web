@@ -1,0 +1,15 @@
+/** 示例 5：多函数调用（add / greet / main） */
+int add(int x, int y) {
+    return x + y;
+}
+
+void greet() {
+    // 无参 void 函数
+}
+
+int main() {
+    int a = 3;
+    int b = a * (2 + 4);
+    greet();
+    return add(a, b);
+}

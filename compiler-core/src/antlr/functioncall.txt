@@ -1,0 +1,18 @@
+void a(){
+    b();
+    e();
+}
+void b(){
+    d();
+}
+void d(){
+
+}
+void e(){
+
+}
+
+int main(){
+    a();
+    d();
+}
