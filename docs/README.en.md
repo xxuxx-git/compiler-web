@@ -4,7 +4,10 @@
 
 <p align="center"><a href="../README.md">简体中文</a> · English · <a href="README.ja.md">日本語</a></p>
 
-<p align="center"><img src="toolchain.svg" alt="Java 21 · ANTLR 4.13.2 · LLVM 13 · RISC-V"></p>
+<p align="center">
+  <a href="../LICENSE"><img src="license-mit.svg" alt="MIT License"></a>
+  <img src="toolchain.svg" alt="Java 21 · ANTLR 4.13.2 · LLVM 13 · RISC-V">
+</p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
@@ -93,5 +96,9 @@ curl -sS http://127.0.0.1:8000/api/v1/compilations \
 ```
 
 Check `success`, `phase` and `diagnostics` even when the response is HTTP 200. The default target is `riscv64`. Set `options.target` to `riscv32` for 32-bit output.
+
+## License
+
+The original code in this project is available under the [MIT License](../LICENSE). Third-party components retain their own licenses.
 
 [API reference in Chinese](API.md) · [Local development and tests in Chinese](../README.md#本地开发) · [Report an issue](https://github.com/xxuxx-git/compiler-web/issues)

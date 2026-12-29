@@ -4,7 +4,10 @@
 
 <p align="center"><a href="../README.md">简体中文</a> · <a href="README.en.md">English</a> · 日本語</p>
 
-<p align="center"><img src="toolchain.svg" alt="Java 21 · ANTLR 4.13.2 · LLVM 13 · RISC-V"></p>
+<p align="center">
+  <a href="../LICENSE"><img src="license-mit.svg" alt="MIT License"></a>
+  <img src="toolchain.svg" alt="Java 21 · ANTLR 4.13.2 · LLVM 13 · RISC-V">
+</p>
 
 <p align="center">
   <a href="#起動方法">起動方法</a> ·
@@ -93,5 +96,9 @@ curl -sS http://127.0.0.1:8000/api/v1/compilations \
 ```
 
 HTTP 200 でもコンパイルに失敗する場合があります。`success`、`phase`、`diagnostics` を確認してください。既定のターゲットは `riscv64` です。32 ビット向けには `options.target` に `riscv32` を指定します。
+
+## ライセンス
+
+本プロジェクト独自のコードには [MIT ライセンス](../LICENSE) が適用されます。サードパーティ製のコンポーネントには、それぞれのライセンスが適用されます。
 
 [API 仕様（中国語）](API.md) · [開発環境とテスト（中国語）](../README.md#本地开发) · [問題を報告する](https://github.com/xxuxx-git/compiler-web/issues)

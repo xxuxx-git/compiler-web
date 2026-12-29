@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="docs/license-mit.svg" alt="MIT License"></a>
   <img src="docs/toolchain.svg" alt="Java 21 · ANTLR 4.13.2 · LLVM 13 · RISC-V">
 </p>
 
@@ -210,5 +211,9 @@ Docker Compose 从 `.env` 读取配置。本地脚本使用当前终端的环境
 | `JAVA_XMX` | `512m` | 每次编译的 JVM 最大堆 |
 
 下载接口只允许访问本次编译生成的指定产物。Token 表最多展示 2,000 行，完整数据可下载 `tokens.json`。图形过大或渲染失败时，页面会显示 DOT 原文，可下载后用 Graphviz 查看。
+
+## 许可证
+
+本项目的原创代码采用 [MIT 许可证](LICENSE)。第三方组件仍适用各自的许可证。
 
 <p align="center"><a href="#日常使用">返回使用说明</a> · <a href="docs/API.md">API 文档</a> · <a href="https://github.com/xxuxx-git/compiler-web/issues">反馈问题</a></p>
